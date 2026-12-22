@@ -155,6 +155,12 @@ namespace TwinDesk.FullKvm
     {
         static int Main(string[] args)
         {
+            bool readOnly = args.Length > 0 && (args[0] == "--state" || args[0] == "--validate-install");
+            if (!readOnly)
+            {
+                try { ProtectedInstallation.Validate(); }
+                catch (Exception e) { Console.Error.WriteLine(e.Message); return 6; }
+            }
             if (args.Length == 0) { ServiceBase.Run(new KvmService()); return 0; }
             switch (args[0])
             {
