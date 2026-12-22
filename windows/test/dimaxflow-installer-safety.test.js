@@ -10,10 +10,13 @@ const installer = build.slice(build.indexOf('async function pack(arch)'), build.
 const firewall = readFileSync(path.join(root, 'scripts/firewall-fix.ps1'), 'utf8');
 test('standard config never loads stock destructive NSIS hooks', () => {
   assert.match(installer, /appId: 'com\.dimax\.flow\.windows'/);
-  assert.match(installer, /perMachine: false/);
+  assert.match(installer, /perMachine: PRO_CANDIDATE \? true : false/);
   assert.match(installer, /allowToChangeInstallationDirectory: false/);
   assert.match(installer, /appId: 'com\.dimax\.flow\.windows'[\s\S]*executableName: 'DiMaxFlow'/);
-  assert.doesNotMatch(installer, /include\s*:|taskkill|Remove-AppxPackage|certutil|TwinDesk\.exe/);
+  assert.doesNotMatch(installer, /taskkill|Remove-AppxPackage|certutil|TwinDesk\.exe/);
+  const hooks = readFileSync(path.join(root, 'installer/installer-dimaxflow-pro.nsh'), 'utf8');
+  assert.match(hooks, /dimaxflow-fullkvm\.exe/);
+  assert.doesNotMatch(hooks, /!include|taskkill|Remove-AppxPackage|certutil|TwinDesk\.exe/);
 });
 test('privileged and Store builds fail before spawning packagers', () => {
   for (const [args, env] of [[['x64'], {TWINDESK_EDITION:'full-kvm'}], [['store','x64'], {TWINDESK_EDITION:''}]]) {
@@ -38,7 +41,7 @@ test('Professional preview leaves Windows sign-in and the stock ADB server alone
   assert.doesNotMatch(svc, /SoftwareSASGeneration/);
   assert.match(svc, /DiMaxFlowFullKvm/);
   assert.match(svc, /Privileged Full KVM activation is unavailable in this preview/);
-  assert.match(mgr, /if \(mode !== 'off'\) throw/);
+  assert.match(mgr, /mode !== 'off' && !\(await fullEdition\(\)\)/);
   assert.match(mgr, /Windows sign-in setup is unavailable in this preview/);
   assert.match(main, /ANDROID_ADB_SERVER_PORT = '15037'/);
   assert.match(main, /ANDROID_USER_HOME = path.join\(app.getPath\('userData'\), 'adb'\)/);

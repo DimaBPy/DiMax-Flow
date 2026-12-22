@@ -6,8 +6,10 @@ rem windows-helper\build.cmd calls this when TWINDESK_EDITION=full-kvm.
 setlocal
 set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
 set BIN=%~dp0bin
+set PRO_DEFINE=
+if "%DIMAXFLOW_PRO_CANDIDATE%"=="1" set PRO_DEFINE=/define:DIMAXFLOW_PROTECTED_BUILD
 if not exist "%BIN%" mkdir "%BIN%"
-"%CSC%" /nologo /optimize+ /platform:anycpu /target:exe /out:"%BIN%\dimaxflow-fullkvm.exe" ^
+"%CSC%" /nologo /optimize+ /platform:anycpu /target:exe %PRO_DEFINE% /out:"%BIN%\dimaxflow-fullkvm.exe" ^
   /r:System.ServiceProcess.dll /r:System.Web.Extensions.dll /r:System.Core.dll "%~dp0service\*.cs" || exit /b 1
 rem Biometric unlock's credential provider (unlock\TwinDeskUnlock.cpp): bin\DiMaxFlowUnlock.dll, with the Visual C++
 rem compiler (found through vswhere). Without it the build goes on and Biometric unlock isn't offered on Windows.

@@ -30,7 +30,8 @@ const SKIP = new Set(['node_modules', 'dist', 'installer', 'docker', 'test', 'pa
 const STORE = process.argv.includes('store');
 const PORTABLE = process.argv.includes('portable');
 const USERMODE_PRO_PREVIEW = FULL_KVM && process.env.DIMAXFLOW_USERMODE_PRO_PREVIEW === '1';
-if (STORE || (FULL_KVM && (!USERMODE_PRO_PREVIEW || PORTABLE))) throw new Error('DiMaxFlow Professional and Store packaging are blocked pending isolation of Windows system registrations.');
+const PRO_CANDIDATE = FULL_KVM && process.env.DIMAXFLOW_PRO_CANDIDATE === '1';
+if (STORE || (FULL_KVM && (!(USERMODE_PRO_PREVIEW || PRO_CANDIDATE) || PORTABLE))) throw new Error('DiMaxFlow Professional and Store packaging are blocked pending isolation of Windows system registrations.');
 if (process.platform !== 'win32') throw new Error('DiMaxFlow needs its rebuilt Windows helper; build this installer on Windows.');
 const builder = require('electron-builder');
 const electronVersion = require(path.join(WIN, 'node_modules', 'electron', 'package.json')).version;
@@ -88,7 +89,7 @@ async function main() {
   copy(path.join(ROOT, 'windows-helper', 'bin', 'macshare-winhelper.exe'),
     path.join(STAGE, 'windows-helper', 'bin', 'macshare-winhelper.exe'));
   // iPhone app signing's helper (ios-signer/, shared/iossign.js): optional, built with cargo.
-  if (!USERMODE_PRO_PREVIEW && process.platform === 'win32') {
+  if (!USERMODE_PRO_PREVIEW && !PRO_CANDIDATE && process.platform === 'win32') {
     try { execFileSync('cmd.exe', ['/c', path.join(ROOT, 'ios-signer', 'build.cmd')], { stdio: 'inherit' }); } catch { console.log('note: the iOS signing helper didn’t build'); }
   }
   if (STORE) checkSigner();
@@ -96,7 +97,7 @@ async function main() {
   else console.log('note: no ios-signer/bin — iPhone app signing is left out (ios-signer/build.cmd, with cargo)');
   // An iPhone's screen and input through the USB cable (ios-control/, shared/iosusb.js; Apple Devices or
   // iTunes there for its USB): optional too, built by windows/docker/inside.sh (cargo-xwin) or ios-control/build.cmd.
-  if (!USERMODE_PRO_PREVIEW && process.platform === 'win32') {
+  if (!USERMODE_PRO_PREVIEW && !PRO_CANDIDATE && process.platform === 'win32') {
     try { execFileSync('cmd.exe', ['/c', path.join(ROOT, 'ios-control', 'build.cmd')], { stdio: 'inherit' }); } catch { console.log('note: the iOS control helper didn’t build'); }
   }
   // Its own .exe only: Linux's is built in the same folder.
@@ -242,7 +243,7 @@ async function packStore(arch) {
 }
 
 async function pack(arch) {
-  const name = (USERMODE_PRO_PREVIEW ? 'DiMaxFlow-Professional-Preview-Setup-' : 'DiMaxFlow-Setup-') + pkg.version + (arch === 'x64' ? '' : '-' + arch) + '.exe';
+  const name = (PRO_CANDIDATE ? 'DiMaxFlow-Professional-Candidate-Setup-' : USERMODE_PRO_PREVIEW ? 'DiMaxFlow-Professional-Preview-Setup-' : 'DiMaxFlow-Setup-') + pkg.version + (arch === 'x64' ? '' : '-' + arch) + '.exe';
   console.log('Packaging ' + arch + '…');
   await builder.build({
     targets: builder.Platform.WINDOWS.createTarget('nsis', builder.Arch[arch]),
@@ -261,20 +262,24 @@ async function pack(arch) {
         // electron-builder signs with WIN_CSC_LINK when supplied. Don't silently release an
         // unsigned installer after the signing secret has been configured.
         forceCodeSigning: Boolean(process.env.WIN_CSC_LINK),
+        // Local unsigned candidate only: the patched packager avoids unpacking irrelevant macOS tools.
+        // When a release signing credential is present, keep normal executable signing.
+        ...(PRO_CANDIDATE && !process.env.WIN_CSC_LINK ? { signAndEditExecutable: false } : {}),
       },
       nsis: {
         oneClick: false,
-        perMachine: false,
-        allowElevation: false,
+        perMachine: PRO_CANDIDATE ? true : false,
+        allowElevation: PRO_CANDIDATE ? true : false,
         allowToChangeInstallationDirectory: false,
         installerIcon: path.join(__dirname, 'icon.ico'),
         uninstallerIcon: path.join(__dirname, 'icon.ico'),
         license: path.join(ROOT, 'LICENSE'),
-        // Never run the upstream installer hooks: they operate on stock TwinDesk.
+        // Only the protected machine candidate uses DiMaxFlow-owned service hooks.
+        ...(PRO_CANDIDATE ? { include: path.join(__dirname, 'installer-dimaxflow-pro.nsh') } : {}),
         shortcutName: 'DiMaxFlow',
         createDesktopShortcut: true,
         createStartMenuShortcut: true,
-        runAfterFinish: true,
+        runAfterFinish: !PRO_CANDIDATE,
         artifactName: name,
       },
     },

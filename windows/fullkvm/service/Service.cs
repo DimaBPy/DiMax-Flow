@@ -111,6 +111,13 @@ namespace TwinDesk.FullKvm
                 Path.GetDirectoryName(Paths.Headless), Paths.Headless, Path.Combine(root, "DiMaxFlow.exe") })
                 RequireProtected(item);
         }
+
+        public static void ValidateClient(string client, string runtime)
+        {
+            var target = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "DiMaxFlow", "DiMaxFlow.exe");
+            if (!String.Equals(client, target, StringComparison.OrdinalIgnoreCase) || !String.Equals(runtime, target, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The service must use the protected DiMaxFlow executable.");
+        }
     }
 
     class Config
@@ -155,7 +162,7 @@ namespace TwinDesk.FullKvm
     {
         static int Main(string[] args)
         {
-            bool readOnly = args.Length > 0 && (args[0] == "--state" || args[0] == "--validate-install");
+            bool readOnly = args.Length > 0 && (args[0] == "--state" || args[0] == "--validate-install" || args[0] == "--edition");
             if (!readOnly)
             {
                 try { ProtectedInstallation.Validate(); }
@@ -166,6 +173,13 @@ namespace TwinDesk.FullKvm
             {
                 case "--node": ServiceBase.Run(new NodeService(args.Length > 1 ? args[1] : "")); return 0;
                 case "--state": Console.Out.Write(Setup.State()); return 0;
+                case "--edition":
+#if DIMAXFLOW_PROTECTED_BUILD
+                    Console.Out.WriteLine("professional");
+#else
+                    Console.Out.WriteLine("preview");
+#endif
+                    return 0;
                 case "--validate-install":
                     try { ProtectedInstallation.Validate(); Console.Out.WriteLine("Protected installation verified."); return 0; }
                     catch (Exception e) { Console.Error.WriteLine(e.Message); return 6; }
@@ -868,14 +882,24 @@ namespace TwinDesk.FullKvm
             try
             {
                 string mode = args.Length > 1 ? args[1] : "";
+#if DIMAXFLOW_PROTECTED_BUILD
+                if (mode == "unlock-add" && args.Length > 2) return UnlockSetup.Add(args[2]);
+#else
                 if (mode == "unlock-add") { Console.Error.WriteLine("Windows sign-in setup is unavailable in this preview."); return 2; }
+#endif
                 if (mode == "unlock-remove" && args.Length > 2) return UnlockSetup.Remove(args[2]);
+#if DIMAXFLOW_PROTECTED_BUILD
+                if (mode != "off" && mode != "simple" && mode != "system") return 2;
+#else
                 if (mode != "off") { Console.Error.WriteLine("Privileged Full KVM activation is unavailable in this preview."); return 2; }
+#endif
+                if (Directory.Exists(Paths.Data)) ProtectedInstallation.RequireProtected(Paths.Data);
                 Config cfg = Config.Read();
                 if (mode == "off") { Remove(); return 0; }
                 string client = args.Length > 2 ? Path.GetFullPath(args[2]) : "";
                 string settings = args.Length > 3 ? args[3] : "";
                 string runtime = args.Length > 4 ? Path.GetFullPath(args[4]) : client;
+                ProtectedInstallation.ValidateClient(client, runtime);
                 if (!File.Exists(client) || !File.Exists(Paths.Agent)) { Console.Error.WriteLine("TwinDesk's files aren't all there"); return 3; }
                 LockDown();
                 cfg.mode = mode;
@@ -910,14 +934,14 @@ namespace TwinDesk.FullKvm
         // taken back), LOCAL SERVICE may read and write the machine node's folder.
         static void LockDown()
         {
-            Directory.CreateDirectory(Paths.Data);
             DirectorySecurity ds = new DirectorySecurity();
             ds.SetAccessRuleProtection(true, false);
             SecurityIdentifier admins = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
             ds.SetOwner(admins);
             ds.AddAccessRule(new FileSystemAccessRule(admins, FileSystemRights.FullControl, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
             ds.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), FileSystemRights.FullControl, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
-            Directory.SetAccessControl(Paths.Data, ds);
+            Directory.CreateDirectory(Paths.Data, ds);
+            ProtectedInstallation.RequireProtected(Paths.Data);
         }
 
         static void CopyState(string from)
