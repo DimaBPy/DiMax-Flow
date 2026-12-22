@@ -61,6 +61,58 @@ namespace TwinDesk.FullKvm
         public static string Headless { get { return Path.Combine(AppRoot, "shared", "fullkvm", "headless.js"); } }
     }
 
+    // Lab validation for a future machine installer. No service should activate from a
+    // user-writable source or preview folder.
+    static class ProtectedInstallation
+    {
+        static readonly string Admin = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null).Value;
+        static readonly string SystemSid = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null).Value;
+        static string TrustedInstaller()
+        {
+            try { return ((SecurityIdentifier)new NTAccount("NT SERVICE", "TrustedInstaller").Translate(typeof(SecurityIdentifier))).Value; }
+            catch (IdentityNotMappedException) { return ""; }
+        }
+        const FileSystemRights WriteLike = FileSystemRights.WriteData | FileSystemRights.AppendData |
+            FileSystemRights.WriteAttributes | FileSystemRights.WriteExtendedAttributes | FileSystemRights.Delete |
+            FileSystemRights.DeleteSubdirectoriesAndFiles | FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
+
+        public static void RequireProtected(string item)
+        {
+            FileAttributes attrs = File.GetAttributes(item);
+            if ((attrs & FileAttributes.ReparsePoint) != 0) throw new InvalidOperationException("DiMaxFlow installation contains a redirected path.");
+            FileSystemSecurity acl = (attrs & FileAttributes.Directory) != 0
+                ? (FileSystemSecurity)Directory.GetAccessControl(item)
+                : (FileSystemSecurity)File.GetAccessControl(item);
+            string trusted = TrustedInstaller();
+            string owner = acl.GetOwner(typeof(SecurityIdentifier)).Value;
+            if (owner != Admin && owner != SystemSid && owner != trusted)
+                throw new InvalidOperationException("DiMaxFlow Professional files must be administrator-owned.");
+            foreach (FileSystemAccessRule rule in acl.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+            {
+                if (rule.AccessControlType != AccessControlType.Allow ||
+                    (rule.PropagationFlags & PropagationFlags.InheritOnly) != 0 ||
+                    (rule.FileSystemRights & WriteLike) == 0) continue;
+                string sid = rule.IdentityReference.Value;
+                if (sid != Admin && sid != SystemSid && sid != trusted)
+                    throw new InvalidOperationException("DiMaxFlow Professional files must not be writable by ordinary users.");
+            }
+        }
+
+        public static void Validate()
+        {
+            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "DiMaxFlow");
+            string expected = Path.Combine(root, "resources", "app");
+            if (!String.Equals(expected, Paths.AppRoot, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Full KVM requires the protected Program Files installation.");
+            foreach (string item in new string[] { root, Path.GetDirectoryName(expected), expected,
+                Path.Combine(expected, "windows"), Path.Combine(expected, "windows", "fullkvm"),
+                Path.GetDirectoryName(Paths.Exe), Paths.Exe, Path.Combine(expected, "windows-helper"),
+                Path.GetDirectoryName(Paths.Agent), Paths.Agent, Path.Combine(expected, "shared"),
+                Path.GetDirectoryName(Paths.Headless), Paths.Headless, Path.Combine(root, "DiMaxFlow.exe") })
+                RequireProtected(item);
+        }
+    }
+
     class Config
     {
         public string mode = "off";   // simple | system
@@ -108,6 +160,9 @@ namespace TwinDesk.FullKvm
             {
                 case "--node": ServiceBase.Run(new NodeService(args.Length > 1 ? args[1] : "")); return 0;
                 case "--state": Console.Out.Write(Setup.State()); return 0;
+                case "--validate-install":
+                    try { ProtectedInstallation.Validate(); Console.Out.WriteLine("Protected installation verified."); return 0; }
+                    catch (Exception e) { Console.Error.WriteLine(e.Message); return 6; }
                 case "--setup": return Setup.Elevate(args);
                 case "--apply": return Setup.Apply(args);
                 case "--stop": return Setup.Control(false);  // the installer, before it replaces our files
