@@ -59,6 +59,7 @@ function stage() {
 }
 
 async function set(mode) {
+  if (mode !== 'off') throw new Error('Privileged Full KVM activation is unavailable in this preview.');
   if (!MODES.includes(mode)) throw new Error('bad mode');
   lastError = '';
   const now = (await state()).mode;
@@ -81,6 +82,7 @@ async function set(mode) {
 let unlock = null;
 
 async function unlockAdd({ user, key, pub, kind, name, secret, k, wrapped }) {
+  if (process.platform === 'win32') throw new Error('Windows sign-in setup is unavailable in this preview.');
   if ((await state()).mode === 'off') throw new Error('Turn on Full KVM first');
   if (!fs.existsSync(path.join(__dirname, 'bin', 'DiMaxFlowUnlock.dll'))) throw new Error('This build has no DiMaxFlowUnlock.dll');
   if (!secret) throw new Error('Type your Windows password: Windows needs it to sign you in');

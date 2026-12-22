@@ -39,7 +39,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyTitle("TwinDesk Full KVM")]
+[assembly: System.Reflection.AssemblyTitle("DiMaxFlow Full KVM")]
 [assembly: System.Reflection.AssemblyProduct("TwinDesk")]
 
 namespace TwinDesk.FullKvm
@@ -66,7 +66,6 @@ namespace TwinDesk.FullKvm
         public string mode = "off";   // simple | system
         public string client = "";    // the TwinDesk exe that may connect (TwinDesk.exe, or electron.exe in a checkout)
         public string runtime = "";   // what runs headless.js (the same exe, as Node)
-        public object sasBefore = null; // SoftwareSASGeneration before we set it (restored on removal)
 
         static readonly JavaScriptSerializer json = new JavaScriptSerializer();
 
@@ -808,11 +807,11 @@ namespace TwinDesk.FullKvm
             try
             {
                 string mode = args.Length > 1 ? args[1] : "";
-                if (mode == "unlock-add" && args.Length > 2) return UnlockSetup.Add(args[2]);
+                if (mode == "unlock-add") { Console.Error.WriteLine("Windows sign-in setup is unavailable in this preview."); return 2; }
                 if (mode == "unlock-remove" && args.Length > 2) return UnlockSetup.Remove(args[2]);
-                if (mode != "off" && mode != "simple" && mode != "system") return 2;
+                if (mode != "off") { Console.Error.WriteLine("Privileged Full KVM activation is unavailable in this preview."); return 2; }
                 Config cfg = Config.Read();
-                if (mode == "off") { Remove(cfg); return 0; }
+                if (mode == "off") { Remove(); return 0; }
                 string client = args.Length > 2 ? Path.GetFullPath(args[2]) : "";
                 string settings = args.Length > 3 ? args[3] : "";
                 string runtime = args.Length > 4 ? Path.GetFullPath(args[4]) : client;
@@ -821,12 +820,10 @@ namespace TwinDesk.FullKvm
                 cfg.mode = mode;
                 cfg.client = client;
                 cfg.runtime = runtime;
-                if (cfg.sasBefore == null) cfg.sasBefore = Registry.GetValue(SasKey, "SoftwareSASGeneration", "none") ?? "none";
-                Registry.SetValue(SasKey, "SoftwareSASGeneration", 1, RegistryValueKind.DWord); // services may raise Ctrl+Alt+Del
                 cfg.Write();
                 if (mode == "system") CopyState(settings); else WipeState();
-                Win.InstallService(Paths.Service, "TwinDesk Full KVM", "\"" + Paths.Exe + "\"", null);
-                if (mode == "system") Win.InstallService(Paths.NodeService, "TwinDesk Full KVM (login screen)", "\"" + Paths.Exe + "\" --node \"" + runtime + "\"", @"NT AUTHORITY\LocalService");
+                Win.InstallService(Paths.Service, "DiMaxFlow Full KVM", "\"" + Paths.Exe + "\"", null);
+                if (mode == "system") Win.InstallService(Paths.NodeService, "DiMaxFlow Full KVM (login screen)", "\"" + Paths.Exe + "\" --node \"" + runtime + "\"", @"NT AUTHORITY\LocalService");
                 else Win.DeleteService(Paths.NodeService);
                 using (ServiceController sc = new ServiceController(Paths.Service))
                 {
@@ -838,18 +835,12 @@ namespace TwinDesk.FullKvm
             catch (Exception e) { Console.Error.WriteLine(e.Message); return 1; }
         }
 
-        const string SasKey = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System";
 
-        static void Remove(Config cfg)
+        static void Remove()
         {
             UnlockSetup.Wipe();
             Win.DeleteService(Paths.NodeService);
             Win.DeleteService(Paths.Service);
-            if (cfg.sasBefore != null)
-            {
-                if ("none".Equals(cfg.sasBefore)) { using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", true)) { if (k != null) k.DeleteValue("SoftwareSASGeneration", false); } }
-                else Registry.SetValue(SasKey, "SoftwareSASGeneration", Convert.ToInt32(cfg.sasBefore), RegistryValueKind.DWord);
-            }
             WipeState();
             try { File.Delete(Paths.Config); } catch (Exception) { }
         }

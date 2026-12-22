@@ -31,3 +31,15 @@ test('optional firewall action does not alter stock or relax explicit blocks', (
   assert.match(firewall, /Port=47901/);
   assert.doesNotMatch(firewall, /Remove-NetFirewallRule|Set-NetConnectionProfile|netsh|\bTwinDesk \(TCP/);
 });
+test('Professional preview leaves Windows sign-in and the stock ADB server alone', () => {
+  const svc = readFileSync(path.join(root, 'fullkvm/service/Service.cs'), 'utf8');
+  const mgr = readFileSync(path.join(root, 'fullkvm/manager.js'), 'utf8');
+  const main = readFileSync(path.join(root, 'main.js'), 'utf8');
+  assert.doesNotMatch(svc, /SoftwareSASGeneration/);
+  assert.match(svc, /DiMaxFlowFullKvm/);
+  assert.match(svc, /Privileged Full KVM activation is unavailable in this preview/);
+  assert.match(mgr, /if \(mode !== 'off'\) throw/);
+  assert.match(mgr, /Windows sign-in setup is unavailable in this preview/);
+  assert.match(main, /ANDROID_ADB_SERVER_PORT = '15037'/);
+  assert.match(main, /ANDROID_USER_HOME = path.join\(app.getPath\('userData'\), 'adb'\)/);
+});

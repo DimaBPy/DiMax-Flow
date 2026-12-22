@@ -1,3 +1,6 @@
+// Reserve a different ADB server and key directory; leave TwinDesk, Camo, and the SDK alone.
+process.env.ANDROID_ADB_SERVER_PORT = '15037';
+process.env.ADB_SERVER_SOCKET = 'tcp:127.0.0.1:15037';
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
 // Main process: lifecycle, windows, tray, IPC and the state pushed to the main window.
 // Launch: the compiled code of every module after this one is kept on disk (Node's compile cache).
@@ -92,6 +95,9 @@ app.commandLine.appendSwitch('force-fieldtrials', 'WebRTC-ForceSendPlayoutDelay/
 // Renamed MacShare → TwinDesk: settings, pairing and keys stay in the folder they've always been
 // in (Electron would follow the new product name). A dev copy's --user-data-dir still wins.
 if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'DiMaxFlow'));
+process.env.ANDROID_USER_HOME = path.join(app.getPath('userData'), 'adb');
+require('node:fs').mkdirSync(process.env.ANDROID_USER_HOME, { recursive: true });
+delete process.env.ADB_VENDOR_KEYS;
 require('../shared/applog.js').start(app); // console.* and crashes into the log folder, both apps
 require('../shared/watchdog.js').start(app); // a main thread stuck for good (a hung GPU process): logged, started again
 require('./encoder').start(app); // General › Advanced › Hardware encoder (#133), both apps: a switch read at startup

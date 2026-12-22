@@ -29,7 +29,8 @@ const FULL_KVM = process.env.TWINDESK_EDITION === 'full-kvm';
 const SKIP = new Set(['node_modules', 'dist', 'installer', 'docker', 'test', 'package-lock.json', ...(FULL_KVM ? ['service', 'build.cmd'] : ['fullkvm'])]); // tests (mesh/test) stay out of the package
 const STORE = process.argv.includes('store');
 const PORTABLE = process.argv.includes('portable');
-if (FULL_KVM || STORE) throw new Error('DiMaxFlow Professional and Store packaging are blocked pending isolation of Windows system registrations.');
+const USERMODE_PRO_PREVIEW = FULL_KVM && process.env.DIMAXFLOW_USERMODE_PRO_PREVIEW === '1';
+if (STORE || (FULL_KVM && (!USERMODE_PRO_PREVIEW || PORTABLE))) throw new Error('DiMaxFlow Professional and Store packaging are blocked pending isolation of Windows system registrations.');
 if (process.platform !== 'win32') throw new Error('DiMaxFlow needs its rebuilt Windows helper; build this installer on Windows.');
 const builder = require('electron-builder');
 const electronVersion = require(path.join(WIN, 'node_modules', 'electron', 'package.json')).version;
@@ -66,14 +67,7 @@ async function main() {
   if (STORE) delete process.env.TWINDESK_SIGNER_ANY_IPA; // ios-signer/build.cmd: TwinDesk's own IPA only
   // The helper needs Windows' C# compiler; elsewhere (a Mac) the installer reuses the .exe already
   // in windows-helper/bin/, e.g. one taken from the last release.
-  if (process.platform === 'win32') {
-    console.log('Building the helper…');
-    execFileSync('cmd.exe', ['/c', path.join(ROOT, 'windows-helper', 'build.cmd')], { stdio: 'inherit' });
-  } else if (!fs.existsSync(path.join(ROOT, 'windows-helper', 'bin', 'macshare-winhelper.exe'))) {
-    throw new Error('Not on Windows: put a built macshare-winhelper.exe in windows-helper/bin/ first');
-  } else {
-    console.log('Not on Windows: using the helper already in windows-helper/bin/');
-  }
+  if (!fs.existsSync(path.join(ROOT, 'windows-helper', 'bin', 'macshare-winhelper.exe'))) throw new Error('Build DiMaxFlow’s isolated Windows helpers into windows-helper/bin first.');
 
   console.log('Staging…');
   fs.rmSync(STAGE, { recursive: true, force: true });
@@ -94,7 +88,7 @@ async function main() {
   copy(path.join(ROOT, 'windows-helper', 'bin', 'macshare-winhelper.exe'),
     path.join(STAGE, 'windows-helper', 'bin', 'macshare-winhelper.exe'));
   // iPhone app signing's helper (ios-signer/, shared/iossign.js): optional, built with cargo.
-  if (process.platform === 'win32') {
+  if (!USERMODE_PRO_PREVIEW && process.platform === 'win32') {
     try { execFileSync('cmd.exe', ['/c', path.join(ROOT, 'ios-signer', 'build.cmd')], { stdio: 'inherit' }); } catch { console.log('note: the iOS signing helper didn’t build'); }
   }
   if (STORE) checkSigner();
@@ -102,7 +96,7 @@ async function main() {
   else console.log('note: no ios-signer/bin — iPhone app signing is left out (ios-signer/build.cmd, with cargo)');
   // An iPhone's screen and input through the USB cable (ios-control/, shared/iosusb.js; Apple Devices or
   // iTunes there for its USB): optional too, built by windows/docker/inside.sh (cargo-xwin) or ios-control/build.cmd.
-  if (process.platform === 'win32') {
+  if (!USERMODE_PRO_PREVIEW && process.platform === 'win32') {
     try { execFileSync('cmd.exe', ['/c', path.join(ROOT, 'ios-control', 'build.cmd')], { stdio: 'inherit' }); } catch { console.log('note: the iOS control helper didn’t build'); }
   }
   // Its own .exe only: Linux's is built in the same folder.
@@ -248,7 +242,7 @@ async function packStore(arch) {
 }
 
 async function pack(arch) {
-  const name = 'DiMaxFlow-Setup-' + pkg.version + (arch === 'x64' ? '' : '-' + arch) + '.exe';
+  const name = (USERMODE_PRO_PREVIEW ? 'DiMaxFlow-Professional-Preview-Setup-' : 'DiMaxFlow-Setup-') + pkg.version + (arch === 'x64' ? '' : '-' + arch) + '.exe';
   console.log('Packaging ' + arch + '…');
   await builder.build({
     targets: builder.Platform.WINDOWS.createTarget('nsis', builder.Arch[arch]),
