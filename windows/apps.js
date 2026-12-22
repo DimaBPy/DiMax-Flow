@@ -3,7 +3,7 @@
 // for the Apps tab, and the per-app windows. Those windows are opened by the Monitor 2 renderer
 // (window.open, so they can show the same video stream, cropped); here they get the app's title,
 // icon and their own AppUserModelID, so each Mac app has its own taskbar button.
-// Each Mac app gets a Start menu shortcut (folder "TwinDesk Apps") that starts
+// Each Mac app gets a Start menu shortcut (folder "DiMaxFlow Apps") that starts
 // `TwinDesk.exe --mac-app=<id>`, and its windows carry the same AppUserModelID and relaunch
 // command, so Pin to Start / Pin to taskbar work. Its windows never go full screen or past 1:1.
 const { app, BrowserWindow, nativeImage, shell, screen: displays } = require('electron');
@@ -115,7 +115,7 @@ class Apps {
   }
 
   get startDir() {
-    return path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'TwinDesk Apps');
+    return path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'DiMaxFlow Apps');
   }
 
   _lnk(name) {
@@ -155,7 +155,7 @@ class Apps {
       return false;
     }
     if (tell) {
-      this.message = a.name + ' is in Start › TwinDesk Apps. Right-click it there to pin it to Start or the taskbar.';
+      this.message = a.name + ' is in Start › DiMaxFlow Apps. Right-click it there to pin it to Start or the taskbar.';
       this.onChange();
     }
     return true;

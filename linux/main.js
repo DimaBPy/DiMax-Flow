@@ -1544,7 +1544,7 @@ function qrPairView() {
   const addrs = ownAddresses().filter((a) => isIPv4(a)).slice(0, 4);
   if (!port || !addrs.length) return { url: '', why: !addrs.length ? 'No network' : 'Starting…' };
   const q = new URLSearchParams({ id: device.id, n: device.name, a: addrs.join(','), p: String(port), k: qrPair.nonce });
-  return { url: 'twindesk://pair?' + q.toString(), until: qrPair.until };
+  return { url: 'dimaxflow://pair?' + q.toString(), until: qrPair.until };
 }
 // Connection › Wireless debugging › Pair with a QR code (shared/adbqr.js): on while shown.
 let adbQr = null;

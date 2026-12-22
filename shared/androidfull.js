@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { digestOf } = require('./selfupdate.js');
 
-const REPO = 'InukaAsith/TwinDesk';
+const REPO = 'DimaBPy/DiMax-Flow';
 const NAME = (version) => `TwinDesk-${version}-full.apk`;
 
 // A copy that's already here: vendor/ (in the app) or the Android build's dist/ (a checkout).

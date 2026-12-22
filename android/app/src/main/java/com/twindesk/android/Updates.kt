@@ -75,7 +75,7 @@ class Updates(private val core: Core) {
         try {
             val req = Request.Builder().url(API)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "TwinDesk/$current")
+                .header("User-Agent", "DiMaxFlow/$current")
                 .build()
             http.newCall(req).execute().use { res ->
                 if (res.code == 404) {
@@ -155,7 +155,7 @@ class Updates(private val core: Core) {
         stage = "downloading"; progress = 0f; installError = ""; core.changed()
         val sha = MessageDigest.getInstance("SHA-256")
         var got = 0L
-        http.newCall(Request.Builder().url(d.url).header("User-Agent", "TwinDesk/$current").build()).execute().use { res ->
+        http.newCall(Request.Builder().url(d.url).header("User-Agent", "DiMaxFlow/$current").build()).execute().use { res ->
             if (!res.isSuccessful) throw Exception(tr("The download failed ({code})", "code" to res.code))
             val total = res.body.contentLength().takeIf { it > 0 } ?: d.size
             var said = 0L
@@ -221,7 +221,7 @@ class Updates(private val core: Core) {
     }
 
     companion object {
-        private const val REPO = "InukaAsith/TwinDesk"
+        private const val REPO = "DimaBPy/DiMax-Flow"
         private const val API = "https://api.github.com/repos/$REPO/releases/latest"
         const val RELEASES = "https://github.com/$REPO/releases"
         private const val FIRST_DELAY = 15_000L

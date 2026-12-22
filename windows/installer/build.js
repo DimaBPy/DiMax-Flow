@@ -16,14 +16,11 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const builder = require('electron-builder');
-const { fetchAdb } = require('../scripts/fetch-adb');
 
 const WIN = path.join(__dirname, '..');
 const ROOT = path.join(WIN, '..');
 const STAGE = path.join(WIN, 'dist', 'stage');
 const pkg = require(path.join(WIN, 'package.json'));
-const electronVersion = require(path.join(WIN, 'node_modules', 'electron', 'package.json')).version;
 
 // The Full KVM build (docs/full-kvm.md, TWINDESK_EDITION=full-kvm): windows/fullkvm and shared/fullkvm
 // (the service, its agent and the tab); the normal installers have none of it, and the
@@ -32,7 +29,11 @@ const FULL_KVM = process.env.TWINDESK_EDITION === 'full-kvm';
 const SKIP = new Set(['node_modules', 'dist', 'installer', 'docker', 'test', 'package-lock.json', ...(FULL_KVM ? ['service', 'build.cmd'] : ['fullkvm'])]); // tests (mesh/test) stay out of the package
 const STORE = process.argv.includes('store');
 const PORTABLE = process.argv.includes('portable');
-if (PORTABLE && (FULL_KVM || STORE)) throw new Error('TwinDesk Portable is the normal build only (no Full KVM, no Store)');
+if (FULL_KVM || STORE) throw new Error('DiMaxFlow Professional and Store packaging are blocked pending isolation of Windows system registrations.');
+if (process.platform !== 'win32') throw new Error('DiMaxFlow needs its rebuilt Windows helper; build this installer on Windows.');
+const builder = require('electron-builder');
+const electronVersion = require(path.join(WIN, 'node_modules', 'electron', 'package.json')).version;
+const { fetchAdb } = require('../scripts/fetch-adb');
 const ARGS = process.argv.slice(2).filter((a) => a !== 'store' && a !== 'portable');
 const ARCHS = ARGS.length ? ARGS : ['x64'];
 // Partner Center › TwinDesk › Product identity.
@@ -81,7 +82,7 @@ async function main() {
   // pages' styles and the call window (phonehub.css, callpop.html).
   copy(path.join(ROOT, 'shared'), path.join(STAGE, 'shared'), (name) => name === 'lang' || name === 'web' || name === 'airplay' || name === 'playfair.wasm' || (FULL_KVM && name === 'fullkvm') || /\.(js|css|html)$/.test(name)); // airplay: the AirPlay receiver
   if (FULL_KVM) {
-    for (const f of [path.join('windows-helper', 'bin', 'macshare-winhelper-agent.exe'), path.join('windows', 'fullkvm', 'bin', 'twindesk-fullkvm.exe')]) {
+    for (const f of [path.join('windows-helper', 'bin', 'macshare-winhelper-agent.exe'), path.join('windows', 'fullkvm', 'bin', 'dimaxflow-fullkvm.exe')]) {
       if (!fs.existsSync(path.join(ROOT, f))) throw new Error('The Full KVM build needs ' + f + ' (windows-helper\\build.cmd with TWINDESK_EDITION=full-kvm, on Windows)');
       copy(path.join(ROOT, f), path.join(STAGE, f));
     }
@@ -119,7 +120,7 @@ async function main() {
   }
   // The calls' sound on this PC (callaudio.js): its .exe, its signed package and that certificate.
   // Not in the Store's MSIX: it has no phone line capabilities (store-manifest.xml).
-  for (const f of STORE || PORTABLE ? [] : ['macshare-calls.exe', 'twindesk-calls.msix', 'twindesk-calls.cer']) { // not portable: a package to install
+  for (const f of []) { // not portable: a package to install
     const from = path.join(ROOT, 'windows-helper', 'bin', f);
     if (fs.existsSync(from)) copy(from, path.join(STAGE, 'windows-helper', 'bin', f));
     else console.log('note: no windows-helper/bin/' + f + ' — calls won’t play on the PC (build the helper on Windows)');
@@ -127,7 +128,7 @@ async function main() {
   // Windows 11's first-level right-click menu (shellmenu.js): the menu's DLL and its signed sparse
   // package for each architecture, trusted by the calls' certificate above. Not in the Store's MSIX
   // or the portable build (each a package of its own to register).
-  for (const a of STORE || PORTABLE ? [] : ['x64', 'arm64']) {
+  for (const a of []) {
     for (const f of [`twindesk-shell-${a}.dll`, `twindesk-shell-${a}.msix`]) {
       const from = path.join(ROOT, 'windows-helper', 'bin', f);
       if (fs.existsSync(from)) copy(from, path.join(STAGE, 'windows-helper', 'bin', f));
@@ -136,7 +137,7 @@ async function main() {
   }
   // Camera › Virtual camera (vcam.js): its media source for each Windows architecture and the .exe
   // that adds and feeds it (built when Visual Studio's C++ tools are there).
-  for (const f of ['twindesk-vcam.exe', 'twindesk-vcam-x64.dll', 'twindesk-vcam-arm64.dll']) {
+  for (const f of []) {
     const from = path.join(ROOT, 'windows-helper', 'bin', f);
     if (fs.existsSync(from)) copy(from, path.join(STAGE, 'windows-helper', 'bin', f));
     else console.log('note: no windows-helper/bin/' + f + ' — no virtual camera there (build the helper with Visual Studio’s C++ tools)');
@@ -247,14 +248,14 @@ async function packStore(arch) {
 }
 
 async function pack(arch) {
-  const name = (FULL_KVM ? 'TwinDesk-FullKVM-Setup-' : 'TwinDesk-Setup-') + pkg.version + (arch === 'x64' ? '' : '-' + arch) + '.exe';
+  const name = 'DiMaxFlow-Setup-' + pkg.version + (arch === 'x64' ? '' : '-' + arch) + '.exe';
   console.log('Packaging ' + arch + '…');
   await builder.build({
     targets: builder.Platform.WINDOWS.createTarget('nsis', builder.Arch[arch]),
     projectDir: WIN,
     config: {
-      appId: 'org.macshare.windows',
-      productName: 'TwinDesk',
+      appId: 'com.dimax.flow.windows',
+      productName: 'DiMaxFlow',
       copyright: 'Copyright (C) 2026 inukaasith',
       electronVersion,
       directories: { app: STAGE, output: path.join(WIN, 'dist') },
@@ -262,21 +263,21 @@ async function pack(arch) {
       npmRebuild: false,
       win: {
         icon: path.join(__dirname, 'icon.ico'),
-        executableName: 'TwinDesk',
+        executableName: 'DiMaxFlow',
         // electron-builder signs with WIN_CSC_LINK when supplied. Don't silently release an
         // unsigned installer after the signing secret has been configured.
         forceCodeSigning: Boolean(process.env.WIN_CSC_LINK),
       },
       nsis: {
         oneClick: false,
-        perMachine: true,
-        allowElevation: true,
-        allowToChangeInstallationDirectory: true,
+        perMachine: false,
+        allowElevation: false,
+        allowToChangeInstallationDirectory: false,
         installerIcon: path.join(__dirname, 'icon.ico'),
         uninstallerIcon: path.join(__dirname, 'icon.ico'),
         license: path.join(ROOT, 'LICENSE'),
-        include: path.join(__dirname, FULL_KVM ? 'installer-fullkvm.nsh' : 'installer.nsh'),
-        shortcutName: 'TwinDesk',
+        // Never run the upstream installer hooks: they operate on stock TwinDesk.
+        shortcutName: 'DiMaxFlow',
         createDesktopShortcut: true,
         createStartMenuShortcut: true,
         runAfterFinish: true,
@@ -290,21 +291,21 @@ async function pack(arch) {
 // TwinDesk Portable: electron-builder's portable .exe, which unpacks the app each run (as the user:
 // Run as administrator gives it its full level, windows/portable.js).
 async function packPortable(arch) {
-  const name = 'TwinDesk-Portable-' + pkg.version + (arch === 'x64' ? '' : '-' + arch) + '.exe';
+  const name = 'DiMaxFlow-Portable-' + pkg.version + (arch === 'x64' ? '' : '-' + arch) + '.exe';
   console.log('Packaging TwinDesk Portable for ' + arch + '…');
   await builder.build({
     targets: builder.Platform.WINDOWS.createTarget('portable', builder.Arch[arch]),
     projectDir: WIN,
     config: {
-      appId: 'org.macshare.windows',
-      productName: 'TwinDesk',
+      appId: 'com.dimax.flow.windows',
+      productName: 'DiMaxFlow',
       copyright: 'Copyright (C) 2026 inukaasith',
       electronVersion,
       directories: { app: STAGE, output: path.join(WIN, 'dist') },
       asar: false,
       npmRebuild: false,
-      win: { icon: path.join(__dirname, 'icon.ico'), executableName: 'TwinDesk', forceCodeSigning: Boolean(process.env.WIN_CSC_LINK) },
-      portable: { artifactName: name, requestExecutionLevel: 'user', unpackDirName: 'TwinDesk-Portable' },
+      win: { icon: path.join(__dirname, 'icon.ico'), executableName: 'DiMaxFlow', forceCodeSigning: Boolean(process.env.WIN_CSC_LINK) },
+      portable: { artifactName: name, requestExecutionLevel: 'user', unpackDirName: 'DiMaxFlow-Portable' },
     },
   });
   console.log('Done: ' + path.join(WIN, 'dist', name));

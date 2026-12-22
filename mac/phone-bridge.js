@@ -31,7 +31,8 @@ const Modes = require('../shared/phonemodes.js');
 const { NativeScreen } = require('../shared/nativescreen.js');
 
 const T = P.T;
-const APP_ID = 'com.twindesk.android';
+const APP_ID = 'com.dimax.flow';
+const APP_NAMESPACE = 'com.twindesk.android';
 const POLL_MS = 3000;
 // adb's older TCP mode: unlike wireless debugging it doesn't need a Wi-Fi network (Android switches
 // wireless debugging off on a Wi-Fi Direct link), and stays on until the phone restarts.
@@ -585,7 +586,7 @@ class PhoneBridge extends EventEmitter {
       'settings put global adb_allowed_connection_time 0',
       `pm grant ${APP_ID} android.permission.POST_NOTIFICATIONS`,
       `appops set ${APP_ID} SYSTEM_ALERT_WINDOW allow`,
-      `cmd notification allow_listener ${APP_ID}/${APP_ID}.NotifListener`,
+      `cmd notification allow_listener ${APP_ID}/${APP_NAMESPACE}.NotifListener`,
       `dumpsys deviceidle whitelist +${APP_ID}`,
       `appops set ${APP_ID} RUN_ANY_IN_BACKGROUND allow`,
       // Overview's most used apps, auto-rotate and Do not disturb from the computer (DevCtl.kt).
@@ -598,7 +599,7 @@ class PhoneBridge extends EventEmitter {
       // lets the code reach Copy code. allow_listener again so Android reads the new trust (older
       // phones say no to the first line, which is fine).
       `appops set ${APP_ID} RECEIVE_SENSITIVE_NOTIFICATIONS allow`,
-      `cmd notification allow_listener ${APP_ID}/${APP_ID}.NotifListener`,
+      `cmd notification allow_listener ${APP_ID}/${APP_NAMESPACE}.NotifListener`,
     ];
     if (this.getSettings().phone && this.getSettings().phone.wallpaper !== false) cmds.push(`appops set ${APP_ID} MANAGE_EXTERNAL_STORAGE allow`);
     for (const c of cmds) {
@@ -697,9 +698,9 @@ class PhoneBridge extends EventEmitter {
         : (text.split('\n').pop() || 'no answer');
       return this._install('failed', `Couldn’t install (${why})`, { key: 'Couldn’t install ({error})', vars: { error: /INSTALL_FAILED_USER_RESTRICTED/.test(text) ? { key: why } : text.split('\n').pop() || { key: 'no answer' } } });
     }
-    await this.adb.shell(serial, `cmd notification allow_listener ${APP_ID}/${APP_ID}.NotifListener`, { timeout: 8000 });
+    await this.adb.shell(serial, `cmd notification allow_listener ${APP_ID}/${APP_NAMESPACE}.NotifListener`, { timeout: 8000 });
     if (!this._live(epoch) || this.serial !== serial) return;
-    await this.adb.shell(serial, `am start -n ${APP_ID}/.MainActivity`, { timeout: 8000 });
+    await this.adb.shell(serial, `am start -n ${APP_ID}/${APP_NAMESPACE}.MainActivity`, { timeout: 8000 });
     if (!this._live(epoch) || this.serial !== serial) return;
     this._install('done', 'Installed. The phone’s notifications can show here now.', { key: 'Installed. The phone’s notifications can show here now.' });
     setTimeout(() => { if (this._live(epoch)) this.phone.connect(id); }, 3000); // the app restarted: ask it to come back

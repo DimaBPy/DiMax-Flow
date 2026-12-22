@@ -11,8 +11,8 @@ import java.security.SecureRandom
 
 object Proto {
     const val VERSION = 1
-    const val PORT = 47800
-    const val DISCOVERY_PORT = 47801
+    const val PORT = 47900
+    const val DISCOVERY_PORT = 47901
     const val BEACON_MS = 2000L
     const val DEVICE_STALE_MS = 10000L
     const val PING_MS = 1000L

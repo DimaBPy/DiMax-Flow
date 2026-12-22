@@ -46,9 +46,9 @@ class Explorer {
     const esc = (t) => t.replace(/\\/g, '\\\\').replace(/"/g, '\\"'); // a .reg string's escapes
     const cmd = (args) => `"${esc(`"${exe}" ${pre}${args}`)}"`;
     const icon = `"${esc(process.execPath)},0"`;
-    const key = (root, ...sub) => '[' + ['HKEY_CURRENT_USER', 'Software', 'Classes', root, 'shell', 'TwinDesk', ...sub].join('\\') + ']';
+    const key = (root, ...sub) => '[' + ['HKEY_CURRENT_USER', 'Software', 'Classes', root, 'shell', 'DiMaxFlow', ...sub].join('\\') + ']';
     const menu = (root, items) => [
-      key(root), '"MUIVerb"="TwinDesk"', `"Icon"=${icon}`, '"SubCommands"=""', '',
+      key(root), '"MUIVerb"="DiMaxFlow"', `"Icon"=${icon}`, '"SubCommands"=""', '',
       ...items.flatMap(([id, label, args, ico]) => [
         key(root, 'shell', id), `"MUIVerb"="${label}"`, `"Icon"="${esc(ico)}"`, '',
         key(root, 'shell', id, 'command'), `@=${cmd(args)}`, '',
@@ -63,7 +63,7 @@ class Explorer {
       ...menu('Directory', [send, imp('%1'), cap('%1'), share('%1')]),
       ...menu('Directory\\Background', [imp('%V'), cap('%V'), share('%V')]),
     ].join('\r\n');
-    const file = path.join(os.tmpdir(), 'twindesk-explorer.reg');
+    const file = path.join(os.tmpdir(), 'dimaxflow-explorer.reg');
     try {
       fs.writeFileSync(file, '﻿' + reg, 'utf16le');
     } catch (e) {

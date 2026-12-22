@@ -389,7 +389,7 @@ class Drop(core: Core) : Feature(core) {
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, info.name)
                     put(MediaStore.Downloads.MIME_TYPE, info.mime.ifEmpty { Files.mimeOf(info.name) })
-                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/TwinDesk/")
+                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/DiMaxFlow/")
                 }
                 val uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error("no space")
                 cr.openOutputStream(uri)!!.use { out -> f.inputStream().use { it.copyTo(out) } }

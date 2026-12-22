@@ -1,7 +1,7 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
 // Full KVM, System-wide (docs/full-kvm.md): the machine node, Linux and Windows alike. The service
 // starts it while nobody is signed in (Linux: linux/fullkvm/service.js, as the unprivileged `twindesk`
-// account, at seat0's login screen; Windows: the TwinDeskFullKvmNode service, as LOCAL SERVICE) and
+// account, at seat0's login screen; Windows: the DiMaxFlowFullKvmNode service, as LOCAL SERVICE) and
 // stops it when someone signs in (their app takes the port and the mesh back). It is the mesh core of mesh/main.js without
 // windows: discovery, the links to the paired devices, our server, the shared layout and kvm.js, with
 // the mouse and keyboard through the service's helper (its socket is ours while we run). It is this
@@ -40,7 +40,7 @@ const { load: loadSettings, save: storeSettings } = mod('mesh/settings');
 const { SvcLink } = require('./svc-link.js');
 
 const log = (...a) => console.log('[machine]', ...a);
-const SOCK = process.env.TWINDESK_KVM_SOCK || (process.platform === 'win32' ? '\\\\.\\pipe\\TwinDesk.kvm' : '/run/twindesk/kvm.sock');
+const SOCK = process.env.TWINDESK_KVM_SOCK || (process.platform === 'win32' ? '\\\\.\\pipe\\DiMaxFlow.kvm' : '/run/twindesk/kvm.sock');
 
 // The pairings, read only: here nobody can pair again, so a host that answers bad_token (the person
 // paired again while signed in) mustn't make us forget it for good. Changes stay in memory; the

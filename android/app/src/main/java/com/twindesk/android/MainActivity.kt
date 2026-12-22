@@ -417,7 +417,7 @@ private fun Identity(core: Core, v: Int, logo: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Logo(logo)
         Column(Modifier.padding(start = 12.dp)) {
-            Text("TwinDesk", fontWeight = FontWeight.Bold, fontSize = 19.sp, color = pal.text)
+            Text("DiMax Flow", fontWeight = FontWeight.Bold, fontSize = 19.sp, color = pal.text)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val h = core.host
                 val ph = core.peer.takeIf { h == null && it.connected }
@@ -830,7 +830,7 @@ private fun ComputerCard(core: Core, name: String) {
     val can = c.optJSONObject("can") ?: return
     if (can.length() == 0) return
     MacCard(name) {
-        MacRow("TwinDesk", tr("On {name}", "name" to name), true) { Text(theirs.ifEmpty { tr("Older") }, color = if (older) pal.bad else pal.muted, fontSize = 14.sp) }
+        MacRow("DiMaxFlow", tr("On {name}", "name" to name), true) { Text(theirs.ifEmpty { tr("Older") }, color = if (older) pal.bad else pal.muted, fontSize = 14.sp) }
         // A laptop's battery (its dev.state, shared/devlocal.js); a desktop sends none.
         val batt = c.optInt("battery", -1)
         if (batt in 0..100) MacRow(batteryText(batt, c.optBoolean("charging")), tr("On {name}", "name" to name))
@@ -900,7 +900,7 @@ private fun UnlockCard(core: Core, name: String) {
 }
 
 // TwinDesk's own Scan QR code: Google's code scanner where the build and the phone have it (no
-// camera permission here, QrScan.kt), else the camera app (it opens twindesk:// links too: QrActivity).
+// camera permission here, QrScan.kt), else the camera app (it opens dimaxflow:// links too: QrActivity).
 fun scanQr(ctx: android.content.Context) {
     val ok = runCatching<Boolean> {
         QrScan.start(ctx,
@@ -2298,7 +2298,7 @@ private fun AboutPage(core: Core, v: Int) {
     @Suppress("UNUSED_EXPRESSION") v // redraw on every Core change (Compose skips unread parameters)
     Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Logo(110)
-        Text("TwinDesk", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = pal.text, modifier = Modifier.padding(top = 10.dp))
+        Text("DiMax Flow", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = pal.text, modifier = Modifier.padding(top = 10.dp))
         Text(tr("Version {version}", "version" to BuildConfig.VERSION_NAME), color = pal.muted)
         Text(tr("Use your computer and phone together as one workspace."), color = pal.muted, modifier = Modifier.padding(top = 6.dp, bottom = 20.dp))
     }
@@ -2306,7 +2306,7 @@ private fun AboutPage(core: Core, v: Int) {
     val open = { url: String -> ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     val u = core.updates
     if (!BuildConfig.UPDATER) MacCard(tr("Updates")) {
-        MacRow("TwinDesk", tr("Version {current}. F-Droid installs new versions.", "current" to u.current), first = true)
+        MacRow("DiMaxFlow", tr("Version {current}. F-Droid installs new versions.", "current" to u.current), first = true)
     } else MacCard(tr("Updates")) {
         @Suppress("UNUSED_EXPRESSION") v
         MacRow(
@@ -2340,12 +2340,12 @@ private fun AboutPage(core: Core, v: Int) {
     }
     MacCard(tr("Made by")) {
         MacRow("Inuka Asith", "inukaasith.vercel.app", first = true) { Secondary(tr("Portfolio")) { open("https://inukaasith.vercel.app") } }
-        MacRow(tr("Source code"), "github.com/InukaAsith/TwinDesk") { Secondary("GitHub") { open("https://github.com/InukaAsith/TwinDesk") } }
-        MacRow(tr("Releases"), tr("New versions for every platform")) { Secondary(tr("Open")) { open("https://github.com/InukaAsith/TwinDesk/releases") } }
+        MacRow(tr("Source code"), "github.com/DimaBPy/DiMax-Flow") { Secondary("GitHub") { open("https://github.com/DimaBPy/DiMax-Flow") } }
+        MacRow(tr("Releases"), tr("New versions for every platform")) { Secondary(tr("Open")) { open("https://github.com/DimaBPy/DiMax-Flow/releases") } }
     }
     MacCard(tr("License")) {
         MacRow(tr("GNU General Public License v3"), tr("Free and open source. Copyright © 2026 inukaasith"), first = true) {
-            Secondary(tr("Read")) { open("https://github.com/InukaAsith/TwinDesk/blob/main/LICENSE") }
+            Secondary(tr("Read")) { open("https://github.com/DimaBPy/DiMax-Flow/blob/main/LICENSE") }
         }
         MacRow(tr("Screen, input and sound over wireless debugging"), "scrcpy-server (Apache-2.0)")
         MacRow(tr("Network"), "OkHttp (Apache-2.0)")

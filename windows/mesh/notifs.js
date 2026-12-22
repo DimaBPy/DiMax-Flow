@@ -253,15 +253,15 @@ class Notifs extends EventEmitter {
     // Windows toasts have no subtitle: the first line is "<appName> · <device>".
     const icon = this.iconsIn ? this.iconsIn.for(m) : undefined;
     const text = [[appName, origin].filter(Boolean).join(' · '), str(m.subtitle, 200), body].filter(Boolean).join('\n');
-    // A one-time code: a Copy button on the toast (twindesk:copy, main.js openLink); the toast
-    // itself opens the app as before (twindesk:open).
+    // A one-time code: a Copy button on the toast (dimaxflowpc:copy, main.js openLink); the toast
+    // itself opens the app as before (dimaxflowpc:open).
     const code = otpOf([title, body].join(' '));
     const n = code ? new this.Notification({
       title,
       icon,
-      toastXml: '<toast launch="' + xmlEsc('twindesk:open?app=' + encodeURIComponent(item.app) + '&name=' + encodeURIComponent(appName) + '&from=' + encodeURIComponent(item.from)) + '" activationType="protocol">'
+      toastXml: '<toast launch="' + xmlEsc('dimaxflowpc:open?app=' + encodeURIComponent(item.app) + '&name=' + encodeURIComponent(appName) + '&from=' + encodeURIComponent(item.from)) + '" activationType="protocol">'
         + '<visual><binding template="ToastGeneric"><text>' + xmlEsc(title) + '</text><text>' + xmlEsc(text) + '</text></binding></visual>'
-        + '<actions><action content="' + xmlEsc('Copy ' + code) + '" activationType="protocol" arguments="twindesk:copy?code=' + code + '"/></actions></toast>',
+        + '<actions><action content="' + xmlEsc('Copy ' + code) + '" activationType="protocol" arguments="dimaxflowpc:copy?code=' + code + '"/></actions></toast>',
     }) : new this.Notification({ title, icon, body: text });
     n.tdId = item.id;
     this.live.add(n);

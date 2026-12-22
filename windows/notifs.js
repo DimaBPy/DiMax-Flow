@@ -157,15 +157,15 @@ class Notifs extends EventEmitter {
       this.echoes.push({ title, body: str(m.body).slice(0, 80), until: Date.now() + 30000 });
       const icon = this.iconsIn.for(m);
       const body = [[appName, peer].filter(Boolean).join(' · '), str(m.subtitle, 200), str(m.body)].filter(Boolean).join('\n');
-      // A one-time code: a Copy button on the toast (twindesk:copy, main.js openLink); the toast
-      // itself opens the app as before (twindesk:open).
+      // A one-time code: a Copy button on the toast (dimaxflowpc:copy, main.js openLink); the toast
+      // itself opens the app as before (dimaxflowpc:open).
       const code = otpOf([title, str(m.body)].join(' '));
       const n = code ? new Notification({
         title,
         icon,
-        toastXml: '<toast launch="' + xmlEsc('twindesk:open?app=' + encodeURIComponent(item.app) + '&name=' + encodeURIComponent(appName)) + '" activationType="protocol">'
+        toastXml: '<toast launch="' + xmlEsc('dimaxflowpc:open?app=' + encodeURIComponent(item.app) + '&name=' + encodeURIComponent(appName)) + '" activationType="protocol">'
           + '<visual><binding template="ToastGeneric"><text>' + xmlEsc(title) + '</text><text>' + xmlEsc(body) + '</text></binding></visual>'
-          + '<actions><action content="' + xmlEsc('Copy ' + code) + '" activationType="protocol" arguments="twindesk:copy?code=' + code + '"/></actions></toast>',
+          + '<actions><action content="' + xmlEsc('Copy ' + code) + '" activationType="protocol" arguments="dimaxflowpc:copy?code=' + code + '"/></actions></toast>',
       }) : new Notification({ title, icon, body });
       n.tdId = item.id;
       this.live.add(n);

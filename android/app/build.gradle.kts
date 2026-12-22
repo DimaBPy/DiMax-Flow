@@ -7,7 +7,7 @@ android {
     namespace = "com.twindesk.android"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.twindesk.android"
+        applicationId = "com.dimax.flow"
         minSdk = 29 // Android 10: wireless debugging needs 11, everything else works from 10
         targetSdk = 36
         versionCode = 30305

@@ -50,7 +50,7 @@ class BleServe(
     private val onOpen: (Found, Int) -> Boolean,
 ) {
     companion object {
-        val PHONE_SERVICE: UUID = UUID.fromString("b7f30006-2c4e-4d1a-9a57-3e8c2f6d0a91")
+        val PHONE_SERVICE: UUID = UUID.fromString("d1f60006-2c4e-4d1a-9a57-3e8c2f6d0a91")
 
         fun permissions(): Array<String> = if (Build.VERSION.SDK_INT >= 31)
             arrayOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)

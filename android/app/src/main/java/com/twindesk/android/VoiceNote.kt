@@ -81,7 +81,7 @@ class VoiceNoteActivity : Activity() {
         val v = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, "Voice note $stamp.m4a")
             put(MediaStore.MediaColumns.MIME_TYPE, "audio/mp4")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, (if (Build.VERSION.SDK_INT >= 31) Environment.DIRECTORY_RECORDINGS else Environment.DIRECTORY_MUSIC) + "/TwinDesk")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, (if (Build.VERSION.SDK_INT >= 31) Environment.DIRECTORY_RECORDINGS else Environment.DIRECTORY_MUSIC) + "/DiMaxFlow")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val u = contentResolver.insert(MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v) ?: error("no place for it")

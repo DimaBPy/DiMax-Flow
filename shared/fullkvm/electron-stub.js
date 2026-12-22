@@ -3,7 +3,7 @@
 // (ELECTRON_RUN_AS_NODE) at the login screen, with no windows and no display. app.getPath() is the
 // machine folder (TWINDESK_MACHINE_DIR: /var/lib/twindesk, %ProgramData%\TwinDesk\machine), so store.js
 // and identity.js read the copy of the person's settings and certificate that System-wide made
-// (linux/fullkvm/install.sh, Windows' twindesk-fullkvm.exe --apply). The monitors: the app's own when
+// (linux/fullkvm/install.sh, Windows' dimaxflow-fullkvm.exe --apply). The monitors: the app's own when
 // System-wide was turned on (fullkvm-displays.json, written by manager.js), else, on Linux, the
 // kernel's (DRM), as no display server is ours.
 'use strict';

@@ -71,7 +71,7 @@ for (const p of ['ws', ...['mac', 'windows', 'linux'].map((d) => path.join(__dir
 }
 if (!WS) WS = require.main.require('ws');
 
-const DEFAULT_PORT = 47870;
+const DEFAULT_PORT = 47970;
 // The short name to type (no port): http on 80 and https on 443 when they're free, forwarding to the
 // page at its own address (an installed page keeps that one, whichever computer has the short name).
 const ALIAS = 'twindesk.local';

@@ -1,8 +1,8 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
-// Biometric unlock on Windows (docs/full-kvm.md), the Full KVM build only: TwinDeskUnlock.dll, the
-// credential provider LogonUI loads (registered by twindesk-fullkvm.exe --apply unlock-add, removed with
+// Biometric unlock on Windows (docs/full-kvm.md), the Full KVM build only: DiMaxFlowUnlock.dll, the
+// credential provider LogonUI loads (registered by dimaxflow-fullkvm.exe --apply unlock-add, removed with
 // the last phone or Full KVM). It knows nothing about phones: it asks the Full KVM service over
-// \\.\pipe\TwinDesk.unlock (SYSTEM only; the server must be twindesk-fullkvm.exe beside this DLL) and
+// \\.\pipe\DiMaxFlow.unlock (SYSTEM only; the server must be dimaxflow-fullkvm.exe beside this DLL) and
 // hands Windows the password the service gives it, which only the phone's fingerprint or Face ID opens
 // (windows/fullkvm/service/Unlock.cs).
 //
@@ -38,8 +38,8 @@
 #pragma comment(lib, "gdi32.lib")
 #pragma comment(lib, "user32.lib")
 
-// {6B1E1D2A-5C3F-4E8B-9A71-2D4F0C8E7B15}: UnlockSetup.Clsid in Unlock.cs.
-static const CLSID CLSID_TwinDeskUnlock = { 0x6b1e1d2a, 0x5c3f, 0x4e8b, { 0x9a, 0x71, 0x2d, 0x4f, 0x0c, 0x8e, 0x7b, 0x15 } };
+// {D1B613C2-BC6A-4D7A-A863-732D29E246A1}: UnlockSetup.Clsid in Unlock.cs.
+static const CLSID CLSID_TwinDeskUnlock = { 0xd1b613c2, 0xbc6a, 0x4d7a, { 0xa8, 0x63, 0x73, 0x2d, 0x29, 0xe2, 0x46, 0xa1 } };
 
 static LONG g_refs = 0;
 static HINSTANCE g_inst = NULL;
@@ -112,7 +112,7 @@ static std::string JsonQuote(const std::string &s)
 
 // ---- the service's pipe ----
 
-// The server must be the twindesk-fullkvm.exe beside this DLL (pipe names are machine-wide).
+// The server must be the dimaxflow-fullkvm.exe beside this DLL (pipe names are machine-wide).
 static bool OurServer(HANDLE pipe)
 {
   ULONG pid = 0;
@@ -127,7 +127,7 @@ static bool OurServer(HANDLE pipe)
   wchar_t mine[MAX_PATH * 2];
   if (!GetModuleFileNameW(g_inst, mine, ARRAYSIZE(mine))) return false;
   PathRemoveFileSpecW(mine);
-  PathAppendW(mine, L"twindesk-fullkvm.exe");
+  PathAppendW(mine, L"dimaxflow-fullkvm.exe");
   return lstrcmpiW(img, mine) == 0;
 }
 
@@ -140,9 +140,9 @@ class Pipe {
   bool Open()
   {
     for (int i = 0; i < 2; i++) {
-      h = CreateFileW(L"\\\\.\\pipe\\TwinDesk.unlock", GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION, NULL);
+      h = CreateFileW(L"\\\\.\\pipe\\DiMaxFlow.unlock", GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION, NULL);
       if (h != INVALID_HANDLE_VALUE) break;
-      if (GetLastError() != ERROR_PIPE_BUSY || !WaitNamedPipeW(L"\\\\.\\pipe\\TwinDesk.unlock", 500)) return false;
+      if (GetLastError() != ERROR_PIPE_BUSY || !WaitNamedPipeW(L"\\\\.\\pipe\\DiMaxFlow.unlock", 500)) return false;
     }
     if (h == INVALID_HANDLE_VALUE) return false;
     if (!OurServer(h)) { Close(); return false; }

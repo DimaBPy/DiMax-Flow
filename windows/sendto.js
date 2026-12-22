@@ -16,8 +16,8 @@ const { launcher } = require('./storepkg'); // the Store's MSIX starts its alias
 
 const ARG = '--send-files';
 const TO = '--send-to='; // the device, in Multi-device
-const SUFFIX = ' (TwinDesk).lnk';
-const OLD_SUFFIX = ' (MacShare).lnk'; // the app's old name: replaced by the new one
+const SUFFIX = ' (DiMaxFlow).lnk';
+const OLD_SUFFIX = ' (DiMaxFlow Legacy).lnk'; // the app's old name: replaced by the new one
 
 class SendTo {
   // opts: fileDrop, link, peerName() → name | '', popup(kind, text, sub)
@@ -56,7 +56,7 @@ class SendTo {
         const args = (app.isPackaged ? [] : [app.getAppPath()]).map((x) => (/\s/.test(x) ? '"' + x + '"' : x)).concat(ARG, p.id ? [TO + p.id] : []).join(' ');
         const file = path.join(this.dir, p.name + SUFFIX);
         const ok = shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', {
-          target: launcher(), args, description: 'Send to ' + p.name + ' with TwinDesk', icon: process.execPath, iconIndex: 0,
+          target: launcher(), args, description: 'Send to ' + p.name + ' with DiMaxFlow', icon: process.execPath, iconIndex: 0,
         });
         if (!ok) console.warn('[sendto] Windows refused the Send to shortcut');
       }

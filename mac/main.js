@@ -1041,7 +1041,7 @@ app.whenReady().then(() => {
     const addrs = (state.addresses || []).filter((a) => /^\d+\.\d+\.\d+\.\d+$/.test(a)).slice(0, 4);
     if (!addrs.length) return { url: '', why: 'No network' };
     const q = new URLSearchParams({ id: id.macId, n: id.macName, a: addrs.join(','), p: String(server.port), k: qrPair.nonce });
-    return { url: 'twindesk://pair?' + q.toString(), until: qrPair.until };
+    return { url: 'dimaxflow://pair?' + q.toString(), until: qrPair.until };
   };
   svc.adbQr = (on) => {
     if (adbQr) { adbQr.stop(); adbQr = null; }

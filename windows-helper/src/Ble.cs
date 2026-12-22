@@ -20,14 +20,14 @@ namespace MacShare
 {
     static class BleIds
     {
-        public static readonly Guid Service = new Guid("b7f30001-2c4e-4d1a-9a57-3e8c2f6d0a91");
-        public static readonly Guid Info = new Guid("b7f30002-2c4e-4d1a-9a57-3e8c2f6d0a91");
-        public static readonly Guid Ctrl = new Guid("b7f30003-2c4e-4d1a-9a57-3e8c2f6d0a91");
-        public static readonly Guid Up = new Guid("b7f30004-2c4e-4d1a-9a57-3e8c2f6d0a91");
-        public static readonly Guid Down = new Guid("b7f30005-2c4e-4d1a-9a57-3e8c2f6d0a91");
+        public static readonly Guid Service = new Guid("d1f60001-2c4e-4d1a-9a57-3e8c2f6d0a91");
+        public static readonly Guid Info = new Guid("d1f60002-2c4e-4d1a-9a57-3e8c2f6d0a91");
+        public static readonly Guid Ctrl = new Guid("d1f60003-2c4e-4d1a-9a57-3e8c2f6d0a91");
+        public static readonly Guid Up = new Guid("d1f60004-2c4e-4d1a-9a57-3e8c2f6d0a91");
+        public static readonly Guid Down = new Guid("d1f60005-2c4e-4d1a-9a57-3e8c2f6d0a91");
         // A phone advertises this one (the same characteristics; its GATT server, our session):
         // a PC's Bluetooth often can't advertise reliably, a phone's can.
-        public static readonly Guid PhoneService = new Guid("b7f30006-2c4e-4d1a-9a57-3e8c2f6d0a91");
+        public static readonly Guid PhoneService = new Guid("d1f60006-2c4e-4d1a-9a57-3e8c2f6d0a91");
 
         public static string Text(byte[] b)
         {

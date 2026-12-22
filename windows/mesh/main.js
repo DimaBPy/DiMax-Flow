@@ -89,7 +89,7 @@ const { apply: applySettings, migrateKvm, load: loadSettings, save: storeSetting
 // only shows toasts for an id it knows, and electron.exe's path works.
 // The Store's MSIX: the package's own app id (storepkg.js).
 const Store = require('../storepkg');
-const AUMID = Store.STORE ? Store.AUMID : app.isPackaged ? 'org.macshare.windows' : process.execPath;
+const AUMID = Store.STORE ? Store.AUMID : app.isPackaged ? 'com.dimax.flow.windows' : process.execPath;
 
 // ../main.js has set the command-line switches (WebRTC) and the user data folder before handing over.
 if (!app.requestSingleInstanceLock()) {
@@ -98,10 +98,10 @@ if (!app.requestSingleInstanceLock()) {
   Menu.setApplicationMenu(null); // its accelerators would steal keys meant for the Mac
   app.setAppUserModelId(AUMID); // toasts need it; the installer's shortcut carries the same id
   // A pinned Mac app starts "TwinDesk.exe --mac-app=<id>": open it, else show the window.
-  // twindesk: links (a toast's Copy, Explorer's TwinDesk menu) come to this copy of TwinDesk.
-  // The Store's MSIX declares twindesk: in its manifest; an NSIS install registers itself.
-  if (Store.STORE) { /* the manifest's */ } else if (app.isPackaged) app.setAsDefaultProtocolClient('twindesk');
-  else app.setAsDefaultProtocolClient('twindesk', process.execPath, [path.resolve(process.argv[1] || '.')]);
+  // dimaxflowpc: links (a toast's Copy, Explorer's TwinDesk menu) come to this copy of TwinDesk.
+  // The Store's MSIX declares dimaxflowpc: in its manifest; an NSIS install registers itself.
+  if (Store.STORE) { /* the manifest's */ } else if (app.isPackaged) app.setAsDefaultProtocolClient('dimaxflowpc');
+  else app.setAsDefaultProtocolClient('dimaxflowpc', process.execPath, [path.resolve(process.argv[1] || '.')]);
   app.on('second-instance', (_e, argv) => {
     if (argv.includes('--hidden')) return; // Windows' startup apps, after the Full KVM service started us at sign-in
     if (openLink(argv)) return;
@@ -112,11 +112,11 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(start);
 }
 
-// twindesk:copy?code=… (a one-time code's Copy on a toast), twindesk:open?app=…&from=… (the toast
-// itself: the app on the phone it came from), twindesk:go?tab=… (a page). True: it was one of them.
+// dimaxflowpc:copy?code=… (a one-time code's Copy on a toast), dimaxflowpc:open?app=…&from=… (the toast
+// itself: the app on the phone it came from), dimaxflowpc:go?tab=… (a page). True: it was one of them.
 function openLink(argv) {
   if (explorer && explorer.handle(argv)) return true; // Explorer's TwinDesk › Import / Capture from phone
-  const a = (argv || []).find((x) => /^twindesk:/i.test(String(x)));
+  const a = (argv || []).find((x) => /^dimaxflowpc:/i.test(String(x)));
   if (!a) return false;
   let u;
   try { u = new URL(a); } catch (_) { return true; }
@@ -568,7 +568,7 @@ function start() {
   // Notifications both ways, Send files, copy/paste files with shortcuts
   notifs = new Notifs({
     consent,
-    bus: hub.bus, mesh, helper, settings, save: saveSettings, selfIds: [AUMID, 'org.macshare.windows'],
+    bus: hub.bus, mesh, helper, settings, save: saveSettings, selfIds: [AUMID, 'com.dimax.flow.windows'],
     peerName: (id) => ((mesh.get(id) || {}).name || ''), selfName: () => device.name, onChange: pushState,
   });
   consent.on('change', () => { // a device's pair: its policies (and its keys) again
@@ -588,7 +588,9 @@ function start() {
   fileClip.kvm = kvm; // …also when the keyboard isn't shared
   sendTo = new SendTo({ link, bus: hub.bus, nameOf: (pid) => { const x = hub.sessions.get(pid); return x ? x.displayName() : ''; }, fileDrop, peerName: () => (peerView() || {}).name || '', popup: (kind, text, sub) => hud.show(kind, text, sub) });
   shellMenu = new (require('../shellmenu').ShellMenu)({ t, markFile: path.join(app.getPath('userData'), 'shellmenu.json') });
-  shellMenu.start();
+  // The stock top-level Explorer integration shares a registered native package.
+  // Leave it untouched until the DiMaxFlow native package has a distinct identity.
+  shellMenu = null;
   // Copy/paste and Send files show progress in the popup, like a drag. Receiving: every
   // batch that takes longer than a moment; sending: batches over 5 MB.
   const pct = (n, total) => Math.min(99, Math.floor((n / total) * 100));
@@ -1634,7 +1636,7 @@ function qrPairView() {
   const addrs = ownAddresses().filter((a) => isIPv4(a)).slice(0, 4);
   if (!port || !addrs.length) return { url: '', why: !addrs.length ? 'No network' : 'Starting…' };
   const q = new URLSearchParams({ id: device.id, n: device.name, a: addrs.join(','), p: String(port), k: qrPair.nonce });
-  return { url: 'twindesk://pair?' + q.toString(), until: qrPair.until };
+  return { url: 'dimaxflow://pair?' + q.toString(), until: qrPair.until };
 }
 const qrKnows = (nonce) => !!qrPair && typeof nonce === 'string' && nonce === qrPair.nonce && Date.now() < qrPair.until;
 // Connection › Wireless debugging › Pair with a QR code (shared/adbqr.js), for the active phone: on while shown.
@@ -1754,7 +1756,7 @@ function buildState() {
     phone: phone ? { ...phone.view, settings: settings.phone, ...meshPhoneCtl() } : null,
     peerCtl: devctl && !selectedIsPhone() ? devctl.view : null, // a computer's controls on Overview
     mount: { ...(phoneDrive ? phoneDrive.view : {}), on: settings.mount.on },
-    drive: drive ? drive.view() : { on: false, folder: settings.drive.folder || path.join(os.homedir(), 'TwinDesk Drive'), custom: !!settings.drive.folder }, // File Sharing › TwinDesk Drive
+    drive: drive ? drive.view() : { on: false, folder: settings.drive.folder || path.join(os.homedir(), 'DiMaxFlow Drive'), custom: !!settings.drive.folder }, // File Sharing › TwinDesk Drive
     folders: folders ? folders.view() : null, // File Sharing › Shared folders, and the Share folder sheet
     drop: drop ? drop.state() : null, // Drop (shared/drop-host.js): the page asks for the room when rev changes
     // Calls, Messages and Photos: the settings alone until the hub is loaded (setupHub).
@@ -1850,7 +1852,7 @@ function createMainWindow() {
     y: b.y,
     minWidth: 720,
     minHeight: 480,
-    title: 'TwinDesk',
+    title: 'DiMaxFlow',
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#2b2b2e' : '#e9e9ee',
     show: false,
@@ -1936,7 +1938,7 @@ function checkTaskbar() {
 
 function createTray() {
   tray = new Tray(trayIcon());
-  tray.setToolTip('TwinDesk');
+  tray.setToolTip('DiMaxFlow');
   tray.on('click', showMain);
   checkTaskbar();
   updateTray();
@@ -1951,7 +1953,7 @@ function updateTray(s = buildState()) {
   const sharing = s.pcScreen.mode !== 'off';
   const found = s.found.filter((d) => !s.peer || d.id !== s.peer.id);
   const rtt = connected && s.link.rtt != null ? ' · ' + s.link.rtt + ' ms' : '';
-  tray.setToolTip('TwinDesk: ' + statusLine(s));
+  tray.setToolTip('DiMaxFlow: ' + statusLine(s));
   // Rebuild only when something in the menu changed (state pushes are frequent).
   const watching = screen.sentAccept === true;
   const host = s.paired && s.paired.macName;
@@ -2090,7 +2092,7 @@ function loadReZumeNow() {
     detect: () => act.detect(),
     appIcon: (exe) => (path.isAbsolute(exe) ? act.appIcon(exe) : ''),
     open: { url: (u) => shell.openExternal(u), file: (f) => shell.openPath(f), phoneApp: (pkg, n) => { const u = solo(); if (u) u.views.openApp(pkg, n || (u.phone.apps.find((a) => a.id === pkg) || {}).name); } },
-    cacheDir: path.join(app.getPath('temp'), 'TwinDesk ReZume'),
+    cacheDir: path.join(app.getPath('temp'), 'DiMaxFlow ReZume'),
     pick: (o, ways) => require('../../shared/rzpick.js').pick(o, ways, { peer: name(), language: i18n.locale }),
     adb: () => { const u = solo(); return phoneAdb(u && u.bridge); },
     phoneApps: () => { const u = solo(); return (u && u.phone.apps) || []; },
@@ -2100,7 +2102,7 @@ function loadReZumeNow() {
   });
   rezume.on('change', pushState);
   rezume.on('opened', (o) => hud && hud.show('home', { key: o.how === 'sent' ? 'Sent to {name}: {title}' : 'From {name}: {title}', vars: { name: name(), title: o.title } }));
-  rezumeShelf = new ReZumeShelf({ rezume, cfg: () => settings.rezume, peerName: name, appIcon: path.join(__dirname, '..', 'assets', 'icon.png'), appId: 'org.macshare.windows.rezume' });
+  rezumeShelf = new ReZumeShelf({ rezume, cfg: () => settings.rezume, peerName: name, appIcon: path.join(__dirname, '..', 'assets', 'icon.png'), appId: 'com.dimax.flow.windows.rezume' });
   rezume.apply();
   return rezume;
 }

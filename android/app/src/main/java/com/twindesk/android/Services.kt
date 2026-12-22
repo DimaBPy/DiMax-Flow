@@ -126,23 +126,23 @@ class ActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val DISCONNECT = "com.twindesk.android.DISCONNECT"
-        const val CONNECT = "com.twindesk.android.CONNECT"
-        const val SEND_CLIP = "com.twindesk.android.SEND_CLIP"
-        const val FCLIP_COPY = "com.twindesk.android.FCLIP_COPY"
-        const val FCLIP_SAVE = "com.twindesk.android.FCLIP_SAVE"
-        const val ADB_ON = "com.twindesk.android.ADB_ON"
-        const val PAIR_CODE = "com.twindesk.android.PAIR_CODE"
-        const val EXIT = "com.twindesk.android.EXIT"
-        const val SOUND_STOP = "com.twindesk.android.SOUND_STOP"
-        const val TETHER_STOP = "com.twindesk.android.TETHER_STOP" // Internet over USB: Stop, Not now
-        const val RING_STOP = "com.twindesk.android.RING_STOP"
-        const val REZUME_DISMISS = "com.twindesk.android.REZUME_DISMISS"
-        const val PC_MEDIA = "com.twindesk.android.PC_MEDIA"
-        const val RING_PC = "com.twindesk.android.RING_PC"
-        const val LOCK_PC = "com.twindesk.android.LOCK_PC"
-        const val FILES_CANCEL = "com.twindesk.android.FILES_CANCEL"
-        const val FILES_PAUSE = "com.twindesk.android.FILES_PAUSE"
+        const val DISCONNECT = BuildConfig.APPLICATION_ID + ".DISCONNECT"
+        const val CONNECT = BuildConfig.APPLICATION_ID + ".CONNECT"
+        const val SEND_CLIP = BuildConfig.APPLICATION_ID + ".SEND_CLIP"
+        const val FCLIP_COPY = BuildConfig.APPLICATION_ID + ".FCLIP_COPY"
+        const val FCLIP_SAVE = BuildConfig.APPLICATION_ID + ".FCLIP_SAVE"
+        const val ADB_ON = BuildConfig.APPLICATION_ID + ".ADB_ON"
+        const val PAIR_CODE = BuildConfig.APPLICATION_ID + ".PAIR_CODE"
+        const val EXIT = BuildConfig.APPLICATION_ID + ".EXIT"
+        const val SOUND_STOP = BuildConfig.APPLICATION_ID + ".SOUND_STOP"
+        const val TETHER_STOP = BuildConfig.APPLICATION_ID + ".TETHER_STOP" // Internet over USB: Stop, Not now
+        const val RING_STOP = BuildConfig.APPLICATION_ID + ".RING_STOP"
+        const val REZUME_DISMISS = BuildConfig.APPLICATION_ID + ".REZUME_DISMISS"
+        const val PC_MEDIA = BuildConfig.APPLICATION_ID + ".PC_MEDIA"
+        const val RING_PC = BuildConfig.APPLICATION_ID + ".RING_PC"
+        const val LOCK_PC = BuildConfig.APPLICATION_ID + ".LOCK_PC"
+        const val FILES_CANCEL = BuildConfig.APPLICATION_ID + ".FILES_CANCEL"
+        const val FILES_PAUSE = BuildConfig.APPLICATION_ID + ".FILES_PAUSE"
     }
 }
 

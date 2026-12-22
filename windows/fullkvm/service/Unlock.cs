@@ -1,5 +1,5 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
-// Biometric unlock on Windows (docs/full-kvm.md), in the TwinDeskFullKvm service (LocalSystem). The same
+// Biometric unlock on Windows (docs/full-kvm.md), in the DiMaxFlowFullKvm service (LocalSystem). The same
 // rules as Linux's (linux/fullkvm/service.js, shared/fullkvm/unlock.js), plus the password Windows needs:
 //
 //   - Each phone's public key (P-256) and a vault: the person's password under a key K (AES-256-CBC and
@@ -9,7 +9,7 @@
 //   - To unlock, a one-time nonce; the phone signs it (the fingerprint or Face ID, now) and returns K. The
 //     signature is checked first, then K opens the vault. K seen once is no use again without a signature.
 //   - The password goes only to the TwinDesk credential provider (windows/fullkvm/unlock/TwinDeskUnlock.cpp,
-//     in LogonUI, SYSTEM) over \\.\pipe\TwinDesk.unlock, which only SYSTEM may open; never to the app.
+//     in LogonUI, SYSTEM) over \\.\pipe\DiMaxFlow.unlock, which only SYSTEM may open; never to the app.
 //   - 5 failures in 15 minutes stop it for 15 minutes; Windows refusing the password (it was changed)
 //     forgets that person's phones, so an old password isn't tried again under a lockout policy.
 //
@@ -299,7 +299,7 @@ namespace TwinDesk.FullKvm
     // provider's pipe.
     class Unlock
     {
-        const string PipeName = "TwinDesk.unlock";
+        const string PipeName = "DiMaxFlow.unlock";
         const int ChallengeMs = 60000, WaitMs = 30000, ApprovedMs = 15000, FailMax = 5;
         static readonly TimeSpan FailWindow = TimeSpan.FromMinutes(15);
 
@@ -677,8 +677,8 @@ namespace TwinDesk.FullKvm
     // --apply unlock-add / unlock-remove (an administrator), and what the provider's registration needs.
     static class UnlockSetup
     {
-        public const string Clsid = "{6B1E1D2A-5C3F-4E8B-9A71-2D4F0C8E7B15}";
-        static string Dll { get { return Path.Combine(Path.GetDirectoryName(Paths.Exe), "TwinDeskUnlock.dll"); } }
+        public const string Clsid = "{D1B613C2-BC6A-4D7A-A863-732D29E246A1}";
+        static string Dll { get { return Path.Combine(Path.GetDirectoryName(Paths.Exe), "DiMaxFlowUnlock.dll"); } }
 
         [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         static extern bool LogonUser(string user, string domain, string password, int type, int provider, out IntPtr token);
@@ -754,7 +754,7 @@ namespace TwinDesk.FullKvm
             const string Cls = @"SOFTWARE\Classes\CLSID\";
             if (on)
             {
-                if (!File.Exists(Dll)) throw new Exception("TwinDeskUnlock.dll is missing");
+                if (!File.Exists(Dll)) throw new Exception("DiMaxFlowUnlock.dll is missing");
                 using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(Cp + Clsid)) k.SetValue("", "TwinDesk Biometric unlock");
                 using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(Cls + Clsid)) k.SetValue("", "TwinDesk Biometric unlock");
                 using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(Cls + Clsid + @"\InprocServer32"))

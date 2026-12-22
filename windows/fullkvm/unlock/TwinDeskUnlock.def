@@ -1,4 +1,4 @@
-LIBRARY TwinDeskUnlock
+LIBRARY DiMaxFlowUnlock
 EXPORTS
   DllGetClassObject PRIVATE
   DllCanUnloadNow PRIVATE

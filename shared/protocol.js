@@ -8,8 +8,8 @@
 (function (root) {
   const P = {
     PROTOCOL_VERSION: 1,
-    PORT: 47800, // WSS control channel; the host listens
-    DISCOVERY_PORT: 47801, // UDP beacons, probes and invites; every app sends and listens
+    PORT: 47900, // WSS control channel; the host listens
+    DISCOVERY_PORT: 47901, // UDP beacons, probes and invites; every app sends and listens
     BEACON_MS: 2000,
     PROBE_MS: 10000, // broadcast probe while not connected
     PROBE_REPLY_MS: 1500, // a unicast probe without a reply by then = nobody there
@@ -440,15 +440,15 @@
     // pipes the session's bytes: guest writes UP, host notifies DOWN. The session (TLS, pinned
     // certificate, token) runs through that pipe unchanged, the host's side from 127.0.0.1.
     BLE: {
-      SERVICE: 'b7f30001-2c4e-4d1a-9a57-3e8c2f6d0a91',
-      INFO: 'b7f30002-2c4e-4d1a-9a57-3e8c2f6d0a91',
-      CTRL: 'b7f30003-2c4e-4d1a-9a57-3e8c2f6d0a91',
-      UP: 'b7f30004-2c4e-4d1a-9a57-3e8c2f6d0a91',
-      DOWN: 'b7f30005-2c4e-4d1a-9a57-3e8c2f6d0a91',
+      SERVICE: 'd1f60001-2c4e-4d1a-9a57-3e8c2f6d0a91',
+      INFO: 'd1f60002-2c4e-4d1a-9a57-3e8c2f6d0a91',
+      CTRL: 'd1f60003-2c4e-4d1a-9a57-3e8c2f6d0a91',
+      UP: 'd1f60004-2c4e-4d1a-9a57-3e8c2f6d0a91',
+      DOWN: 'd1f60005-2c4e-4d1a-9a57-3e8c2f6d0a91',
       // A phone advertises this one with the same characteristics (its GATT server; the session is
       // still ours): a PC's Bluetooth often can't advertise reliably. The PC connects, says hello,
       // and opens a pipe when it wants the session or the phone asks (CTRL {op: 'want'}).
-      PHONE_SERVICE: 'b7f30006-2c4e-4d1a-9a57-3e8c2f6d0a91',
+      PHONE_SERVICE: 'd1f60006-2c4e-4d1a-9a57-3e8c2f6d0a91',
     },
 
     // Error codes (field `code` of an `error` message)

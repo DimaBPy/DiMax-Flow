@@ -153,12 +153,12 @@ object DocScanPdf {
 
     // Documents/TwinDesk/TwinDesk_Scan_YYYYMMDD_HHmmss.pdf. A cache file if the store refuses the insert.
     fun save(ctx: Context, pages: List<ScanPage>): Uri {
-        val name = "TwinDesk_Scan_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".pdf"
+        val name = "DiMaxFlow_Scan_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".pdf"
         val resolver = ctx.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS + "/TwinDesk")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS + "/DiMaxFlow")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = runCatching { resolver.insert(MediaStore.Files.getContentUri("external"), values) }.getOrNull()

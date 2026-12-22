@@ -1,6 +1,6 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
 // Pairing by the computer's QR code (Connection › Pair with a QR code there), next to Nearby and
-// the code, which stay as they are: twindesk://pair?id=…&n=<name>&a=<address,address>&p=<port>&k=<nonce>.
+// the code, which stay as they are: dimaxflow://pair?id=…&n=<name>&a=<address,address>&p=<port>&k=<nonce>.
 // Reached two ways: the phone's camera app opening the link, or Scan QR code in TwinDesk (Google's
 // code scanner, where the phone has it). Then Core.connectQr: the first address that answers, and
 // only Allow on the computer (its nonce), or a computer already paired just connects.
@@ -13,12 +13,14 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 
+private val schemes = setOf("dimaxflow", "twindesk")
+
 class QrActivity : Activity() {
     companion object {
         // A scanned text: true when it was TwinDesk's and it's going.
         fun open(ctx: Context, text: String): Boolean {
             val u = runCatching { Uri.parse(text.trim()) }.getOrNull() ?: return false
-            if (u.scheme != "twindesk" || u.host != "pair") return false
+            if (u.scheme !in schemes || u.host != "pair") return false
             ctx.startActivity(Intent(ctx, QrActivity::class.java).setData(u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return true
         }
@@ -32,7 +34,7 @@ class QrActivity : Activity() {
         val addrs = u?.getQueryParameter("a").orEmpty().split(',').map { it.trim() }.filter { it.matches(Regex("[0-9a-fA-F.:]{3,45}")) }.take(6)
         val nonce = u?.getQueryParameter("k").orEmpty().take(64)
         val name = u?.getQueryParameter("n").orEmpty().take(64)
-        if (u?.scheme != "twindesk" || id.isEmpty() || addrs.isEmpty() || port !in 1..65535) {
+        if (u == null || u.scheme !in schemes || id.isEmpty() || addrs.isEmpty() || port !in 1..65535) {
             Toast.makeText(this, tr("That isn’t a TwinDesk pairing code"), Toast.LENGTH_SHORT).show()
             finish()
             return

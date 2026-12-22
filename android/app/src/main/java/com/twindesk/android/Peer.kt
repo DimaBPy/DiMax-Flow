@@ -669,7 +669,7 @@ class Peer(val core: Core) : PeerServer.Handler, Link.Events {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name)
                 put(MediaStore.Downloads.MIME_TYPE, Files.mimeOf(name))
-                put(MediaStore.Downloads.RELATIVE_PATH, (listOf("Download", "TwinDesk") + rel.dropLast(1)).joinToString("/") + "/")
+                put(MediaStore.Downloads.RELATIVE_PATH, (listOf("Download", "DiMaxFlow") + rel.dropLast(1)).joinToString("/") + "/")
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IllegalStateException("no space")

@@ -1,7 +1,7 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
 // Full KVM on Windows, the app's side (docs/full-kvm.md), the Full KVM build only (main.js attaches
 // it when shared/edition.js says so): the Full KVM tab's state and its Off / Signed in / Always,
-// which twindesk-fullkvm.exe carries out (--setup asks for an administrator: one UAC prompt per
+// which dimaxflow-fullkvm.exe carries out (--setup asks for an administrator: one UAC prompt per
 // change). No PowerShell, no scripts: the service's own exe does it all (docs/full-kvm.md).
 // Biometric unlock (shared/fullkvm/unlock-host.js): Add phone stages the phone's key, the key K it wrapped
 // and the password typed on the tab for --setup unlock-add (one UAC prompt), which checks the password
@@ -15,7 +15,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const { app, ipcMain, session, screen } = require('electron');
 
-const EXE = path.join(__dirname, 'bin', 'twindesk-fullkvm.exe');
+const EXE = path.join(__dirname, 'bin', 'dimaxflow-fullkvm.exe');
 const MODES = ['off', 'simple', 'system'];
 // What System-wide copies for the machine node (shared/fullkvm/headless.js): this computer as the
 // others know it.
@@ -34,7 +34,7 @@ async function state() {
   if (fs.existsSync(EXE)) {
     const r = await run(['--state']);
     try { s = JSON.parse(r.out); } catch (_) { /* not installed right */ }
-  } else lastError = lastError || 'twindesk-fullkvm.exe is missing';
+  } else lastError = lastError || 'dimaxflow-fullkvm.exe is missing';
   return { os: 'win32', mode: MODES.includes(s.mode) ? s.mode : 'off', active: !!s.active, connected: !!(helper && helper.viaService), error: lastError };
 }
 
@@ -82,7 +82,7 @@ let unlock = null;
 
 async function unlockAdd({ user, key, pub, kind, name, secret, k, wrapped }) {
   if ((await state()).mode === 'off') throw new Error('Turn on Full KVM first');
-  if (!fs.existsSync(path.join(__dirname, 'bin', 'TwinDeskUnlock.dll'))) throw new Error('This build has no TwinDeskUnlock.dll');
+  if (!fs.existsSync(path.join(__dirname, 'bin', 'DiMaxFlowUnlock.dll'))) throw new Error('This build has no DiMaxFlowUnlock.dll');
   if (!secret) throw new Error('Type your Windows password: Windows needs it to sign you in');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'twindesk-unlock-'));
   const stage = path.join(dir, 'add.json');

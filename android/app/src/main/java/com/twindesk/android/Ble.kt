@@ -44,11 +44,11 @@ class Ble(
     private val onInvite: (Found) -> Unit,
 ) {
     companion object {
-        val SERVICE: UUID = UUID.fromString("b7f30001-2c4e-4d1a-9a57-3e8c2f6d0a91")
-        val INFO: UUID = UUID.fromString("b7f30002-2c4e-4d1a-9a57-3e8c2f6d0a91")
-        val CTRL: UUID = UUID.fromString("b7f30003-2c4e-4d1a-9a57-3e8c2f6d0a91")
-        val UP: UUID = UUID.fromString("b7f30004-2c4e-4d1a-9a57-3e8c2f6d0a91")
-        val DOWN: UUID = UUID.fromString("b7f30005-2c4e-4d1a-9a57-3e8c2f6d0a91")
+        val SERVICE: UUID = UUID.fromString("d1f60001-2c4e-4d1a-9a57-3e8c2f6d0a91")
+        val INFO: UUID = UUID.fromString("d1f60002-2c4e-4d1a-9a57-3e8c2f6d0a91")
+        val CTRL: UUID = UUID.fromString("d1f60003-2c4e-4d1a-9a57-3e8c2f6d0a91")
+        val UP: UUID = UUID.fromString("d1f60004-2c4e-4d1a-9a57-3e8c2f6d0a91")
+        val DOWN: UUID = UUID.fromString("d1f60005-2c4e-4d1a-9a57-3e8c2f6d0a91")
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
         const val STALE_MS = 20000L
         const val RETRY_MS = 15000L // a computer we couldn't read: try it again after this

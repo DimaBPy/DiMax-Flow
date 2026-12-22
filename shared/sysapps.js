@@ -14,7 +14,7 @@ const KEEP = new Set([
   'android', 'com.android.systemui', 'com.android.settings', 'com.android.phone', 'com.android.shell',
   'com.android.providers.settings', 'com.android.packageinstaller', 'com.google.android.packageinstaller',
   'com.android.permissioncontroller', 'com.google.android.permissioncontroller', 'com.android.server.telecom',
-  'com.twindesk.android', 'com.twindesk.android.full',
+  'com.twindesk.android', 'com.twindesk.android.full', 'com.dimax.flow',
 ]);
 
 const pkgsOf = (out) => new Set(String(out || '').split('\n').map((l) => l.trim().replace(/^package:/, '')).filter((p) => /^[A-Za-z][A-Za-z0-9_.]*$/.test(p))); // "android" too

@@ -1,8 +1,8 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
-// Full KVM on Windows (docs/full-kvm.md), the Full KVM build only: twindesk-fullkvm.exe.
+// Full KVM on Windows (docs/full-kvm.md), the Full KVM build only: dimaxflow-fullkvm.exe.
 //
-//   (no arguments)   the TwinDeskFullKvm service, LocalSystem: the kvm pipe and the agent
-//   --node           the TwinDeskFullKvmNode service, LOCAL SERVICE: the machine node (System-wide)
+//   (no arguments)   the DiMaxFlowFullKvm service, LocalSystem: the kvm pipe and the agent
+//   --node           the DiMaxFlowFullKvmNode service, LOCAL SERVICE: the machine node (System-wide)
 //   --setup <off|simple|system> <client exe> <settings dir> [<runtime>]
 //                    from the app: asks for an administrator (UAC) and runs --apply as one
 //   --apply …        as an administrator: installs, changes or removes the services
@@ -11,7 +11,7 @@
 //   --setup unlock-add <stage> | unlock-remove <key id>
 //                    Biometric unlock (Unlock.cs): a phone's key and the vault, and the credential provider
 //
-// The service hands the mesh's mouse and keyboard to one client over \\.\pipe\TwinDesk.kvm: the
+// The service hands the mesh's mouse and keyboard to one client over \\.\pipe\DiMaxFlow.kvm: the
 // console session's signed-in person (their TwinDesk), or, System-wide with nobody signed in, the
 // machine node. The pipe's ACL names that one account, and the client must be the TwinDesk the
 // administrator installed this for (its image path, in the config only administrators may write).
@@ -46,16 +46,16 @@ namespace TwinDesk.FullKvm
 {
     static class Paths
     {
-        public const string Service = "TwinDeskFullKvm";
-        public const string NodeService = "TwinDeskFullKvmNode";
-        public const string Pipe = "TwinDesk.kvm";
-        public static string Data { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "TwinDesk"); } }
+        public const string Service = "DiMaxFlowFullKvm";
+        public const string NodeService = "DiMaxFlowFullKvmNode";
+        public const string Pipe = "DiMaxFlow.kvm";
+        public static string Data { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "DiMaxFlow"); } }
         public static string Config { get { return Path.Combine(Data, "fullkvm.json"); } }
         // The kvm pipe's key (shared/fullkvm/svc-link.js): a client makes sure the pipe is ours with it.
         public static string PipeKey { get { return Path.Combine(Data, "kvm.key"); } }
         public static string Machine { get { return Path.Combine(Data, "machine"); } }
         public static string Exe { get { return Process.GetCurrentProcess().MainModule.FileName; } }
-        // <app>\windows\fullkvm\bin\twindesk-fullkvm.exe -> <app>
+        // <app>\windows\fullkvm\bin\dimaxflow-fullkvm.exe -> <app>
         public static string AppRoot { get { return Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Exe), "..", "..", "..")); } }
         public static string Agent { get { return Path.Combine(AppRoot, "windows-helper", "bin", "macshare-winhelper-agent.exe"); } }
         public static string Headless { get { return Path.Combine(AppRoot, "shared", "fullkvm", "headless.js"); } }

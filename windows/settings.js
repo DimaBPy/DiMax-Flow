@@ -146,7 +146,7 @@ function normalize(s) {
     web: (() => {
       const w = s.web || {};
       const port = Number(w.port);
-      return { on: bool(w.on, false), port: Number.isInteger(port) && port >= 1024 && port < 65000 ? port : 47870,
+      return { on: bool(w.on, false), port: Number.isInteger(port) && port >= 1024 && port < 65000 ? port : 47970,
         screen: bool(w.screen, true), control: bool(w.control, true), camera: bool(w.camera, true), mic: bool(w.mic, true), pad: bool(w.pad, false),
         airplay: bool(w.airplay, false), // Receive AirPlay (shared/airplay), off until turned on
         airplayMusic: bool(w.airplayMusic, true), airplaySound: bool(w.airplaySound, true), airplayFull: bool(w.airplayFull, false) }; // its switches

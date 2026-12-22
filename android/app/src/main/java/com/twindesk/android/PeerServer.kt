@@ -263,7 +263,7 @@ class PeerServer(private val handler: Handler) {
     }
 
     companion object {
-        const val PEER_PORT = 47806
+        const val PEER_PORT = 47906
         private const val WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
         fun readLine(inp: InputStream): String? {
